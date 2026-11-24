@@ -8,7 +8,7 @@
 # Каждый каталог — отдельный git-репозиторий с заготовленной историей под одну-две
 # задачи из tasks.md. Ломайте их смело: --reset возвращает всё в исходное состояние.
 # Скрипт не трогает ваш глобальный git config и ничего не пишет вне целевого каталога.
-# Нужны: git 2.32+, python3.
+# Нужны: git 2.32+, python3; Windows (WSL), macOS или Linux.
 
 set -eu
 
@@ -21,6 +21,12 @@ for a in "$@"; do
     *) ROOT="$a" ;;
   esac
 done
+
+command -v git >/dev/null 2>&1 || { echo "Нужен git 2.32+" >&2; exit 2; }
+command -v python3 >/dev/null 2>&1 || { echo "Нужен python3" >&2; exit 2; }
+
+# Дальше скрипт меняет cwd; относительный путь тоже должен остаться однозначным.
+case "$ROOT" in /*) ;; *) ROOT="$PWD/$ROOT" ;; esac
 
 if [ -e "$ROOT" ]; then
   if [ "$RESET" = 1 ]; then
@@ -38,6 +44,7 @@ fi
 export GIT_AUTHOR_NAME="Course Bot" GIT_AUTHOR_EMAIL="bot@course.local"
 export GIT_COMMITTER_NAME="Course Bot" GIT_COMMITTER_EMAIL="bot@course.local"
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
+export GIT_DEFAULT_HASH=sha1
 
 BASE=1788246000   # 2026-09-01 10:00 +0300
 N=0
@@ -454,6 +461,23 @@ for i in $(seq 1 40); do
   snap "day $i"
 done
 echo "  bisect/    готов"
+
+# Эти настройки остаются только в тренажёре. Они не меняют хеши исходной истории,
+# но не дают личному autocrlf менять байты файлов, а уборке Git — удалять следы stash/reflog.
+for repo in staging conflict messy undo bisect undo-origin.git; do
+  git -C "$ROOT/$repo" config core.autocrlf false
+  git -C "$ROOT/$repo" config core.filemode false
+  git -C "$ROOT/$repo" config core.hooksPath /dev/null
+  git -C "$ROOT/$repo" config commit.gpgSign false
+  git -C "$ROOT/$repo" config gc.auto 0
+  git -C "$ROOT/$repo" config gc.reflogExpire never
+  git -C "$ROOT/$repo" config gc.reflogExpireUnreachable never
+  git -C "$ROOT/$repo" config gc.pruneExpire never
+  git -C "$ROOT/$repo" config maintenance.auto false
+done
+for repo in staging conflict messy undo bisect; do
+  git -C "$ROOT/$repo" config core.logAllRefUpdates true
+done
 
 cd "$ROOT"
 echo
