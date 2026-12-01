@@ -47,6 +47,7 @@ Path("binary.bin").write_bytes(bytes([0, 255, 10, 0]))
 
 Создайте файл `file_size.py` с таким содержанием:
 
+**`file_size.py`**
 ```python
 from pathlib import Path
 

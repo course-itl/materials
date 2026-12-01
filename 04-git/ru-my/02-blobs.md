@@ -44,8 +44,9 @@ blob <decimal byte count><one NUL byte><file bytes>
 
 Дальше нам нужно посчитать хеш от содержимого блоба и сжать его, чтобы сохранить.
 
-Давайте напишем функцию, которая будет всем этим заниматься:
+Давайте напишем функцию, которая будет всем этим заниматься. Сохраните такой код в файл `store_blob.py`:
 
+**`store_blob.py`**
 ```python
 import hashlib
 import zlib
@@ -54,12 +55,7 @@ from pathlib import Path
 
 def source_path(repo_root, filename):
     root = Path(repo_root)
-    if not root.is_dir():
-        raise NotADirectoryError(f"repository directory does not exist: {root}")
-
     path = root / filename
-    if path.is_symlink() or not path.is_file():
-        raise ValueError(f"expected a regular, non-symlink file: {filename!r}")
     return path
 
 
@@ -109,7 +105,7 @@ git clone https://github.com/course-itl/mygit-samples.git
 cd mygit-samples
 ```
 
-Сохраните код выше в файл `store_blob.py`. Можно использовать текстовый редактор, который вам удобен, или nano. Затем запустите его. Вы должны увидеть идентификатор объекта блоба и путь до него.
+Если вы еще не сохранили код из этой главы в файл `store_blob.py`, сделайте это сейчас — можно использовать текстовый редактор, который вам удобен, или nano. Затем запустите его. Вы должны увидеть идентификатор объекта блоба и путь до него.
 
 Теперь проверим все то же самое через гит:
 
